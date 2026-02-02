@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍎 사과 캐치 게임</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Jua', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #87CEEB 0%, #E8F5E9 50%, #C8E6C9 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      color: #c62828;
+      text-shadow: 2px 2px 0 #fff, 3px 3px 0 rgba(0,0,0,0.1);
+      margin-bottom: 0.5rem;
+    }
+
+    .game-info {
+      display: flex;
+      gap: 2rem;
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+      color: #2e7d32;
+    }
+
+    .game-info span {
+      background: rgba(255,255,255,0.8);
+      padding: 0.3rem 1rem;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    #gameCanvas {
+      background: linear-gradient(180deg, #B3E5FC 0%, #A5D6A7 100%);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2), inset 0 0 60px rgba(255,255,255,0.3);
+      cursor: none;
+      display: block;
+      border: 4px solid #2e7d32;
+    }
+
+    .controls {
+      margin-top: 1rem;
+      font-size: 1.1rem;
+      color: #1b5e20;
+    }
+
+    #startBtn {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.3rem;
+      padding: 0.6rem 2rem;
+      margin-top: 0.5rem;
+      background: linear-gradient(180deg, #ff7043 0%, #e64a19 100%);
+      color: white;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(230, 74, 25, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    #startBtn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(230, 74, 25, 0.5);
+    }
+
+    #startBtn:disabled {
+      background: #bdbdbd;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .game-over-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .game-over-box {
+      background: white;
+      padding: 2rem 3rem;
+      border-radius: 24px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      animation: popIn 0.4s ease-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .game-over-box h2 {
+      color: #c62828;
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .game-over-box p {
+      font-size: 1.5rem;
+      color: #2e7d32;
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>🍎 사과 캐치 게임</h1>
+  <div class="game-info">
+    <span>점수: <strong id="score">0</strong></span>
+    <span>생명: <strong id="lives">❤️❤️❤️</strong></span>
+  </div>
+  <canvas id="gameCanvas" width="400" height="500"></canvas>
+  <div class="controls">
+    마우스로 바구니를 움직여 사과를 받으세요!<br>
+    <button id="startBtn">게임 시작</button>
+  </div>
+
+  <div class="game-over-overlay" id="gameOverOverlay">
+    <div class="game-over-box">
+      <h2>게임 오버!</h2>
+      <p>최종 점수: <strong id="finalScore">0</strong></p>
+      <button id="restartBtn">다시 하기</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // 게임 상태
+    let gameRunning = false;
+    let score = 0;
+    let lives = 3;
+    let basketX = canvas.width / 2 - 40;
+    const basketWidth = 80;
+    const basketHeight = 25;
+    const mouseX = { value: canvas.width / 2 };
+
+    // 사과 배열
+    let apples = [];
+    let lastSpawn = 0;
+    const spawnInterval = 800;
+
+    // 사과 그리기 (빨간 사과)
+    function drawApple(x, y, size) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // 잎
+      ctx.fillStyle = '#2e7d32';
+      ctx.beginPath();
+      ctx.ellipse(size * 0.3, -size * 0.5, size * 0.4, size * 0.3, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 사과 몸 (그라데이션)
+      const gradient = ctx.createRadialGradient(
+        size * 0.3, -size * 0.2, 0,
+        size * 0.5, size * 0.5, size * 1.2
+      );
+      gradient.addColorStop(0, '#ff8a80');
+      gradient.addColorStop(0.5, '#e53935');
+      gradient.addColorStop(1, '#b71c1c');
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(0, 0, size, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 하이라이트
+      ctx.fillStyle = 'rgba(255,255,255,0.3)';
+      ctx.beginPath();
+      ctx.ellipse(-size * 0.3, -size * 0.3, size * 0.2, size * 0.15, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // 바구니 그리기
+    function drawBasket() {
+      const x = basketX;
+      const y = canvas.height - 40;
+
+      ctx.save();
+
+      // 바구니 몸 (갈색)
+      ctx.fillStyle = '#8D6E63';
+      ctx.strokeStyle = '#5D4037';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y + basketHeight);
+      ctx.lineTo(x + 10, y);
+      ctx.lineTo(x + basketWidth - 10, y);
+      ctx.lineTo(x + basketWidth, y + basketHeight);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 바구니 안 (연한 갈색)
+      ctx.fillStyle = '#A1887F';
+      ctx.beginPath();
+      ctx.moveTo(x + 15, y + 5);
+      ctx.lineTo(x + basketWidth - 15, y + 5);
+      ctx.lineTo(x + basketWidth - 15, y + basketHeight - 5);
+      ctx.lineTo(x + 15, y + basketHeight - 5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function spawnApple() {
+      const size = 18 + Math.random() * 10;
+      apples.push({
+        x: 30 + Math.random() * (canvas.width - 60),
+        y: -size,
+        size: size,
+        speed: 2 + Math.random() * 2
+      });
+    }
+
+    function updateApples() {
+      const now = Date.now();
+      if (now - lastSpawn > spawnInterval) {
+        spawnApple();
+        lastSpawn = now;
+      }
+
+      for (let i = apples.length - 1; i >= 0; i--) {
+        const apple = apples[i];
+        apple.y += apple.speed;
+
+        // 바구니와 충돌 체크
+        const basketTop = canvas.height - 40;
+        const basketBottom = basketTop + basketHeight;
+        if (apple.y + apple.size > basketTop && apple.y - apple.size < basketBottom) {
+          if (apple.x > basketX && apple.x < basketX + basketWidth) {
+            score += 10;
+            apples.splice(i, 1);
+            continue;
+          }
+        }
+
+        // 바닥에 떨어짐 = 생명 감소
+        if (apple.y - apple.size > canvas.height) {
+          lives--;
+          apples.splice(i, 1);
+          updateLivesDisplay();
+          if (lives <= 0) {
+            endGame();
+          }
+        }
+      }
+    }
+
+    function updateLivesDisplay() {
+      const hearts = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+      document.getElementById('lives').textContent = hearts;
+    }
+
+    function gameLoop() {
+      if (!gameRunning) return;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 배경 구름
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      ctx.beginPath();
+      ctx.arc(80, 80, 40, 0, Math.PI * 2);
+      ctx.arc(120, 70, 50, 0, Math.PI * 2);
+      ctx.arc(160, 85, 35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(300, 120, 35, 0, Math.PI * 2);
+      ctx.arc(330, 110, 45, 0, Math.PI * 2);
+      ctx.fill();
+
+      updateApples();
+
+      apples.forEach(apple => drawApple(apple.x, apple.y, apple.size));
+      drawBasket();
+
+      document.getElementById('score').textContent = score;
+      requestAnimationFrame(gameLoop);
+    }
+
+    function endGame() {
+      gameRunning = false;
+      document.getElementById('finalScore').textContent = score;
+      document.getElementById('gameOverOverlay').style.display = 'flex';
+      document.getElementById('startBtn').disabled = false;
+    }
+
+    function startGame() {
+      gameRunning = true;
+      score = 0;
+      lives = 3;
+      apples = [];
+      lastSpawn = Date.now();
+      updateLivesDisplay();
+      document.getElementById('gameOverOverlay').style.display = 'none';
+      document.getElementById('startBtn').disabled = true;
+      gameLoop();
+    }
+
+    // 마우스 이동
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      mouseX.value = (e.clientX - rect.left) * scaleX;
+      basketX = Math.max(0, Math.min(canvas.width - basketWidth, mouseX.value - basketWidth / 2));
+    });
+
+    // 터치 지원
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const touch = e.touches[0];
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      mouseX.value = (touch.clientX - rect.left) * scaleX;
+      basketX = Math.max(0, Math.min(canvas.width - basketWidth, mouseX.value - basketWidth / 2));
+    }, { passive: false });
+
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('restartBtn').addEventListener('click', startGame);
+  </script>
+</body>
+</html>
