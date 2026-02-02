@@ -1,0 +1,313 @@
+/* 기본 설정 */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+  min-height: 100vh;
+}
+
+/* 앱 컨테이너 */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* 네비게이션 스타일 */
+nav.nav-extended {
+  box-shadow: 0 4px 20px rgba(103, 58, 183, 0.3);
+}
+
+nav .brand-logo {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+}
+
+nav .brand-logo i {
+  margin-right: 8px;
+}
+
+.nav-content {
+  padding: 16px 0;
+}
+
+/* 검색 필드 스타일 */
+.search-field {
+  margin: 0 !important;
+}
+
+.search-field input {
+  border-bottom: 2px solid rgba(255, 255, 255, 0.5) !important;
+  color: white !important;
+}
+
+.search-field input:focus {
+  border-bottom: 2px solid white !important;
+  box-shadow: none !important;
+}
+
+.search-field .prefix {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.search-field input:focus + label,
+.search-field input.valid + label,
+.search-field input:not(:placeholder-shown) + label {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.search-field label {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.clear-btn {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* 메인 컨텐츠 */
+.main-content {
+  flex: 1;
+  padding-top: 24px;
+  padding-bottom: 40px;
+}
+
+/* 통계 섹션 */
+.stats-section {
+  padding: 8px 0 16px;
+}
+
+.stats-section .chip {
+  margin-right: 8px;
+  font-weight: 500;
+}
+
+.stats-section .chip i {
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+/* 빈 상태 섹션 */
+.empty-section .card-panel {
+  padding: 60px 40px;
+  border-radius: 16px;
+}
+
+.empty-section .material-icons.large {
+  font-size: 80px;
+  margin-bottom: 16px;
+}
+
+/* 메모 그리드 */
+.memo-grid {
+  margin-top: 8px;
+}
+
+/* 메모 카드 스타일 */
+.memo-card {
+  border-radius: 16px !important;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  border-left: 4px solid #673ab7;
+}
+
+.memo-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12) !important;
+}
+
+.memo-card.editing {
+  border-left-color: #e91e63;
+  background: linear-gradient(to right, #fce4ec, white);
+}
+
+.memo-card .card-content {
+  padding: 20px 24px 16px;
+}
+
+.memo-card .card-action {
+  padding: 12px 16px;
+  border-top: 1px solid #f0f0f0;
+  background: #fafafa;
+}
+
+.memo-card .card-action .btn-flat {
+  padding: 0 12px;
+  margin: 0 4px;
+}
+
+/* 카드 타이틀 */
+.card-title-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.memo-date {
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.memo-date i {
+  font-size: 16px;
+}
+
+/* 메모 본문 */
+.memo-body {
+  min-height: 60px;
+}
+
+.memo-textarea {
+  width: 100%;
+  min-height: 80px !important;
+  padding: 12px !important;
+  border: 2px solid #e0e0e0 !important;
+  border-radius: 12px !important;
+  font-size: 1rem;
+  font-family: inherit;
+  resize: none;
+  overflow: hidden;
+  background: white !important;
+  transition: border-color 0.3s ease;
+}
+
+.memo-textarea:focus {
+  border-color: #673ab7 !important;
+  box-shadow: 0 0 0 3px rgba(103, 58, 183, 0.1) !important;
+}
+
+.memo-text {
+  padding: 16px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
+  border-radius: 12px;
+  cursor: pointer;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #424242;
+  font-size: 1rem;
+  line-height: 1.7;
+  transition: all 0.2s ease;
+  border: 1px solid #eee;
+}
+
+.memo-text:hover {
+  background: linear-gradient(135deg, #ede7f6 0%, #fff 100%);
+  border-color: #d1c4e9;
+}
+
+.memo-text.empty-memo {
+  color: #9e9e9e;
+  font-style: italic;
+  text-align: center;
+  padding: 24px 16px;
+}
+
+/* 플로팅 액션 버튼 */
+.fixed-action-btn {
+  bottom: 24px;
+  right: 24px;
+}
+
+/* 푸터 */
+.page-footer {
+  padding-top: 16px;
+  margin-top: auto;
+}
+
+.page-footer p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* 반응형 스타일 */
+@media only screen and (max-width: 600px) {
+  nav .brand-logo {
+    font-size: 1.2rem;
+  }
+  
+  .nav-content {
+    padding: 12px 0;
+  }
+  
+  .main-content {
+    padding-top: 16px;
+  }
+  
+  .empty-section .card-panel {
+    padding: 40px 20px;
+  }
+  
+  .memo-card .card-content {
+    padding: 16px;
+  }
+  
+  .card-title-wrapper {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+/* 애니메이션 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.memo-card {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* 버튼 호버 효과 */
+.btn, .btn-flat {
+  text-transform: none !important;
+  font-weight: 500;
+}
+
+.btn i.left {
+  margin-right: 8px;
+}
+
+/* 칩 스타일 */
+.chip i.tiny {
+  font-size: 1rem;
+  line-height: 32px;
+}
+
+/* 스크롤바 스타일 */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b39ddb;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9575cd;
+}
